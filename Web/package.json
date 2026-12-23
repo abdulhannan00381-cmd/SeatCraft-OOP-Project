@@ -1,0 +1,8 @@
+{
+  "name": "seatcraft-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SeatCraft event seat booking, web edition",
+  "scripts": { "test": "node tests/acceptance.mjs" }
+}
