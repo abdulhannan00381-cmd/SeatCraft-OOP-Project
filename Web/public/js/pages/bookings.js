@@ -58,7 +58,7 @@ export default {
       ${s.flash ? `<div class="flash ${s.flashOk ? '' : 'error'}" role="status"><span>${esc(s.flash)}</span>${s.pdf ? `<a class="navlink" href="${s.pdf}" target="_blank" rel="noopener">Open PDF</a>` : ''}</div>` : ''}
       <dl class="facts"><div><dt>REFERENCE</dt><dd class="mono">${ce} · ${cb}</dd></div><div><dt>EVENT DATE</dt><dd>${b.displayDate}</dd></div><div><dt>ISSUED BY</dt><dd>Box office · Desk 01</dd></div><div><dt>STATUS</dt><dd class="${b.confirmed ? 'ok' : 'bad'}">${b.status}</dd></div></dl>`;
     return `<div class="with-rail rail440"><section class="ticket-col">${main}</section>
-      <aside class="rail list-rail"><div class="list-head"><div><h2 class="display h36">BOOKINGS</h2><p class="mono s12 muted">${all.length} records · ${confirmed} confirmed · ${all.length - confirmed} cancelled</p></div>
+      <aside class="rail list-rail"><div class="list-head"><div><h2 class="display h36">BOOKINGS</h2><p class="mono s12 muted">${all.length} records · ${confirmed} confirmed · ${all.length - confirmed} cancelled${app.shared && !app.organizer ? '<br>Made in this browser' : ''}</p></div>
         <div><label class="eyebrow muted" for="search">SEARCH BY BOOKING ID OR NAME</label><input id="search" class="field" type="search" data-input="search" data-k="search" value="${esc(s.query)}" placeholder="e.g. BKG-0013 or Ayesha" autocomplete="off"></div>
         ${segments([['All', 'All'], ['Confirmed', 'Confirmed'], ['Cancelled', 'Cancelled']], s.filter, 'filter')}</div>
         <div class="booking-list" id="booking-list" data-scroll="list">${list(app, ce, cb)}</div></aside></div>`;
@@ -81,8 +81,8 @@ export default {
     download(_, ctx) { return ctx.page.download(ctx); },
     askCancel(_, { render }) { s.confirmOpen = true; s.flash = ''; clearPdf(); render('keep'); },
     keep(_, { render }) { s.confirmOpen = false; render(); },
-    cancel(_, { app, render }) {
-      const [e, b] = current(app), d = app.bookingDetails(e, b), r = app.cancelBooking(e, b);
+    async cancel(_, { app, render }) {
+      const [e, b] = current(app), d = app.bookingDetails(e, b), r = await app.cancelBooking(e, b);
       s.confirmOpen = false; s.flashOk = r.ok;
       s.flash = r.ok ? `Booking ${b} has been cancelled. ${d.seatsAnd}${d.count > 1 ? ' are' : ' is'} now available again for ${d.eventTitle}.` : r.message;
       render();

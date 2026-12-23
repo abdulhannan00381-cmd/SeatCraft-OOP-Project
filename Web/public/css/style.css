@@ -189,6 +189,9 @@ b.amber { font-weight: 400; }
 .fix { display: flex; gap: 12px; width: 100%; padding: 14px; border: 1px solid rgba(243,238,230,.16); border-radius: 4px; } .fix > span { display: grid; gap: 4px; } .fix i { flex: none; width: 16px; height: 16px; margin-top: 2px; border: 1.5px solid var(--muted); border-radius: 50%; } .fix:hover { border-color: rgba(243,238,230,.4); } .fix[aria-checked=true] { border-color: var(--amber); background: rgba(245,181,68,.06); } .fix[aria-checked=true] i { border-color: var(--amber); background: radial-gradient(var(--amber) 4px, transparent 4.5px); }
 .latest { border-top: 1px solid var(--line); padding-top: 20px; } .latest h2 { margin-bottom: 6px; } .latest > div { padding: 12px 0; border-bottom: 1px solid var(--line-soft); } .latest b { font-weight: 600; } .latest .off .between { color: var(--muted); }
 
+/* sign-in */
+.login { display: grid; gap: 18px; align-content: center; max-width: 560px; min-height: calc(100vh - 88px); padding-top: 40px; padding-bottom: 40px; box-sizing: content-box; } .login .btn { justify-self: start; }
+
 /* dialog, error page */
 dialog { width: min(560px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); } dialog::backdrop { background: rgba(0,0,0,.6); }
 dialog form { padding: 32px; display: grid; gap: 14px; } dialog .eyebrow { display: block; margin-bottom: 8px; letter-spacing: 1.6px; } dialog .field { height: 46px; padding: 0 14px; font-size: 15px; } .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .form-grid > * { min-width: 0; } .form-error { color: #FFC2BB; } .form-error:empty { display: none; } .form-end { justify-content: flex-end; margin-top: 6px; }

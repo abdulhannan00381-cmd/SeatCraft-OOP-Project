@@ -44,7 +44,7 @@ function rail(app, ev) {
       : `<form class="stack12" data-submit="confirm"><label class="eyebrow muted" for="customer">CUSTOMER NAME</label>
         <input id="customer" class="field" data-input="name" data-k="name" value="${esc(s.name)}" placeholder="Full name" autocomplete="off" maxlength="80">
         <button class="btn primary wide h54" data-k="confirm">Confirm booking</button>${btn('secondary', 'Back to seats', 'seats', { cls: 'wide' })}
-        <p class="s13 muted">We'll make sure these seats are still free the moment you confirm.</p></form>`}</div>`;
+        <p class="s13 muted">We'll make sure these seats are still free the moment you confirm.${app.shared ? ' Only you and the organizers can see the name.' : ''}</p></form>`}</div>`;
 }
 
 const messageBar = () => `<div class="message-slot" role="status">${s.message ? `<p class="message ${s.isError ? 'error' : ''}">${esc(s.message)}</p>` : ''}</div>`;
@@ -64,8 +64,12 @@ export default {
   get eventId() { return s.eventId; },
   render({ app }) {
     const onSale = app.events.filter((e) => e.onSale), ev = onSale.find((e) => e.id === s.eventId);
-    // Another tab may have sold a selected seat meanwhile.
-    if (ev) s.selected = s.selected.filter((x) => !app.isSeatBooked(s.eventId, x));
+    // Someone else may have booked a selected seat meanwhile.
+    const lost = ev ? s.selected.filter((x) => app.isSeatBooked(s.eventId, x)) : [];
+    if (lost.length) {
+      s.selected = s.selected.filter((x) => !lost.includes(x));
+      if (!s.message) say(`${lost.join(' and ')} ${lost.length > 1 ? 'were' : 'was'} just booked by someone else. Please choose another seat.`, true);
+    }
     if (s.step === 'details' && !s.selected.length) s.step = 'seats';
     const chips = `<nav class="gutter chips" aria-label="Events on sale">${onSale.map((e) => `<button type="button" class="chip" data-act="choose" data-arg="${e.id}" data-k="chip${e.id}" aria-pressed="${e.id === s.eventId}">
       <i style="background:${look(e).accent}"></i><span><b class="clip">${esc(shortTitle(e))}</b><span class="mono">${e.dayLabel} · ${e.startText} · ${esc(e.venueName.split(' ')[0])}</span><span class="mono ${e.remaining <= 10 ? 'amber' : ''}">${e.remaining} seats left</span></span></button>`).join('')}</nav>`;
@@ -115,8 +119,8 @@ export default {
       render('name');
     },
     seats(_, { render }) { s.step = 'seats'; s.message = ''; render(); },
-    confirm(_, { app, render }) {
-      const r = app.confirmBooking(s.eventId, s.name, app.priceSelection(s.eventId, s.selected).sorted);
+    async confirm(_, { app, render }) {
+      const r = await app.confirmBooking(s.eventId, s.name, app.priceSelection(s.eventId, s.selected).sorted);
       if (!r.ok) {
         say(r.message, true);
         if (r.message.includes('already booked')) s.step = 'seats';

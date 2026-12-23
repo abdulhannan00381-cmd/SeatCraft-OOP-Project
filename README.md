@@ -7,10 +7,10 @@ SeatCraft is a box office for campus events, in two editions with the same scree
 | | Desktop app | Web app |
 |---|---|---|
 | **Get it** | [Download SeatCraft-v1.0.zip](https://github.com/abdulhannan00381-cmd/SeatCraft-OOP-Project/releases/download/v1.0/SeatCraft-v1.0.zip) (79 MB) | [seatcraft.abdulhannan.site](https://seatcraft.abdulhannan.site) |
-| **Built with** | C++17, Qt 6 Quick (QML) | HTML, CSS, JavaScript modules |
+| **Built with** | C++17, Qt 6 Quick (QML) | HTML, CSS, JavaScript, Node.js, MySQL |
 | **Runs on** | Windows 10 or 11, 64-bit, offline | Modern browsers, on desktop, tablet and phone |
-| **Data** | One local text file per computer | The visitor's own browser, in the same text format |
-| **Tests** | 75 acceptance checks | 81 checks (the same suite, plus a few) |
+| **Data** | One local text file per computer | Shared online database, in the same text format |
+| **Tests** | 75 acceptance checks | 132 checks (the same suite, plus the server) |
 | **Source** | [`Source/`](Source/) | [`Web/`](Web/) |
 
 ## What it does
@@ -23,7 +23,7 @@ Desk staff pick seats on a map of the real venue, confirm a booking and download
 - **Venues:** three venues, 184 seats, seating zones and live availability
 - **Organizer:** sales figures, venue timeline, clash detection with suggested fixes and preview, draft and publish events
 
-Both editions come in two versions: **Demo** (sample events and bookings) and **Production** (starts clean with the three venues). On the web these are [`/`](https://seatcraft.abdulhannan.site) and [`/production/`](https://seatcraft.abdulhannan.site/production/).
+Both editions come in two versions: **Demo** (sample events and bookings) and **Production** (starts clean with the three venues). On the web these are [`/`](https://seatcraft.abdulhannan.site) and [`/production/`](https://seatcraft.abdulhannan.site/production/), plus [`/demo/`](https://seatcraft.abdulhannan.site/demo/) to try everything privately in your own browser.
 
 ## Desktop app
 
@@ -43,15 +43,17 @@ Windows 10 or 11, 64-bit. If Windows shows "Windows protected your PC", click **
 
 Open [seatcraft.abdulhannan.site](https://seatcraft.abdulhannan.site). Nothing to install.
 
-- The C++ core is ported class by class to [`Web/js/core.js`](Web/js/core.js), and the QML screens to HTML, CSS and SVG.
-- Static files only: no framework, no build step, no server code.
-- **Bookings stay in the browser you use.** They are not shared between visitors or devices, and clearing the browser's site data erases them.
+- The C++ core is ported class by class to [`Web/public/js/core.js`](Web/public/js/core.js), and the QML screens to HTML, CSS and SVG.
+- **Bookings are shared.** A small Node.js server runs the same rules file as the browser and saves to MySQL, so two people can never get the same seat.
+- **Guests** book without an account and see only their own bookings. **Organizers** sign in with a password to manage events and all bookings.
+- No framework and no build step.
 
-Run it locally with any static server, then open `http://localhost:8000`:
+Run it locally (Node.js 22 or newer, no database needed), then open `http://localhost:3000`:
 
 ```
 cd Web
-python -m http.server 8000
+npm install
+npm start
 ```
 
 `npm test` in `Web/` runs the checks. Structure, deployment and differences from the desktop app are in [Web/README.md](Web/README.md).
@@ -75,7 +77,7 @@ Source/      full C++ / QML source, CMakeLists.txt, build.bat, Makefile, README.
   src/cli/     terminal version of the box office
   qml/         the screens
   tests/       acceptance checks
-Web/         the web app: HTML, CSS, JavaScript, tests, README.md
+Web/         the web app: public/ (browser), server/ (Node.js), tests, README.md
 Docs/        setup guide, screenshots, product film
 ```
 

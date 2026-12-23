@@ -1,6 +1,6 @@
 // The desktop app's acceptance checks (Source/tests/acceptance_tests.cpp), run against js/core.js.
-import { BookingManager, ScheduleManager, FileStore, Ticket, Event } from '../js/core.js';
-import { populateSeedData, populateVenues } from '../js/seed.js';
+import { BookingManager, ScheduleManager, FileStore, Ticket, Event } from '../public/js/core.js';
+import { populateSeedData, populateVenues } from '../public/js/seed.js';
 
 let checks = 0, failed = 0;
 const CHECK = (cond, name) => { ++checks; if (!cond) { ++failed; console.log('  FAIL: ' + (name || new Error().stack.split('\n')[2].trim())); } };

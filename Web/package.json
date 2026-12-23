@@ -1,8 +1,14 @@
 {
   "name": "seatcraft-web",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "SeatCraft event seat booking, web edition",
-  "scripts": { "test": "node tests/acceptance.mjs" }
+  "description": "SeatCraft event seat booking, web edition with shared bookings",
+  "main": "server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/acceptance.mjs && node tests/server.mjs"
+  },
+  "dependencies": { "mysql2": "^3.27.0" }
 }

@@ -66,7 +66,7 @@ export default {
     const kpi = (l, v, sub, cls = '', extra = '') => `<div><p class="eyebrow ${cls || 'muted'}">${l}</p><p class="display kpi ${cls}">${v}${extra}</p><p class="mono s12 muted">${esc(sub)}</p></div>`;
     return `<section class="gutter org-head between wrap"><div><p class="eyebrow muted">ORGANIZER · PROGRAMME</p><div class="row gap18"><h1 class="display h72">WEEK OF ${`${days[0].label.slice(4)} – ${days[6].label.slice(4)}`.toUpperCase()}</h1>
         ${btn('secondary', '‹', 'week', { arg: '-7', cls: 'square40', label: 'Previous week' })}${btn('secondary', '›', 'week', { arg: '7', cls: 'square40', label: 'Next week' })}</div></div>
-        <div class="row gap12">${btn('secondary', 'View venues', 'go', { arg: 'venues' })}${btn('primary', '+ New event', 'new')}</div></section>
+        <div class="row gap12 wrap">${app.shared ? btn('secondary', 'Sign out', 'logout') : ''}${btn('secondary', 'View venues', 'go', { arg: 'venues' })}${btn('primary', '+ New event', 'new')}</div></section>
       <section class="gutter"><div class="kpis">${kpi('SEATS SOLD · ON SALE', t.seatsSold, `${t.percent}% · ${t.eventsOnSale} events on sale`, '', `<small> / ${t.capacityOnSale}</small>`)}${kpi('CONFIRMED VALUE', t.valueText, 'Cancelled bookings excluded')}
         ${kpi('THIS WEEK', `${week} ${week === 1 ? 'event' : 'events'}`, `${app.venues.length} venues · ${t.drafts ? `${t.drafts} draft${t.drafts > 1 ? 's' : ''}` : 'all on sale'}`)}${kpi('SCHEDULE CONFLICTS', t.conflicts, c ? `${c.venueName} · ${c.dateText} ${c.overlapText}` : 'All venues clear', t.conflicts ? 'bad' : 'ok')}</div></section>
       <div class="with-rail rail440"><section class="org-main"><div><h2 class="display h34">VENUE TIMELINE</h2><p class="s14 muted">Same venue + overlapping time = conflict. Different venues may run at the same time.</p>
@@ -80,12 +80,12 @@ export default {
     week(d, { render }) { s.week = util.addDays(s.week, +d); s.day = s.week; render(); },
     day(d, { render }) { s.day = d; render(); },
     fix(i, { app, render }) { s.fix = +i; showDate(app.conflicts()[0].date); render(); },
-    apply(_, { app, render }) {
+    async apply(_, { app, render }) {
       const c = app.conflicts()[0], fix = c?.fixes[Math.min(s.fix, c.fixes.length - 1)];
-      if (fix) notify(app.applyFix(fix));
+      if (fix) notify(await app.applyFix(fix));
       s.fix = 0; render();
     },
-    publish(id, { app, render }) { notify(app.publishEvent(id)); render(); },
+    async publish(id, { app, render }) { notify(await app.publishEvent(id)); render(); },
     new(_, { app, render }) { openNewEvent(app, s.day, (r, date) => {
       s.notice = r.message + (r.hasConflict ? ' It clashes with another event — see the conflict panel.' : '');
       s.noticeOk = !r.hasConflict; showDate(date); render();
@@ -107,9 +107,12 @@ function openNewEvent(app, date, created) {
       ${input('vipPrice', 'VIP PRICE (Rs)', '1000', 'inputmode="numeric"')}${input('regularPrice', 'REGULAR PRICE (Rs)', '600', 'inputmode="numeric"')}</div>
     <p class="form-error" role="alert"></p><div class="row gap14 form-end"><button type="button" class="btn secondary" value="cancel">Cancel</button><button class="btn primary">Add draft event</button></div></form>`;
   const form = d.querySelector('form');
-  form.onsubmit = (ev) => {
+  form.onsubmit = async (ev) => {
     ev.preventDefault();
-    const data = Object.fromEntries(new FormData(form)), r = app.createEvent(data);
+    const data = Object.fromEntries(new FormData(form)), button = form.querySelector('.primary');
+    button.disabled = true;
+    const r = await app.createEvent(data);
+    button.disabled = false;
     if (!r.ok) { form.querySelector('.form-error').textContent = r.message; return; }
     d.close(); created(r, data.date);
   };
